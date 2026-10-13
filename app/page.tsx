@@ -38,13 +38,21 @@ export default function App() {
 
   const [rate, setRate] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [status, setStatus] = useState("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // ユーザーが「再生中であってほしい」かどうか。通信切れで勝手に止まったときの自動復帰に使う
+  const wantPlayingRef = useRef(false);
+  const lastTimeRef = useRef(0);
+  const retryRef = useRef(0);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = rate;
   }, [rate]);
 
   useEffect(() => {
+    wantPlayingRef.current = false;
+    lastTimeRef.current = 0;
+    retryRef.current = 0;
     const a = audioRef.current;
     if (!a) return;
     a.pause();
@@ -55,12 +63,68 @@ export default function App() {
     const a = audioRef.current;
     if (!a) return;
     if (a.paused) {
-      await a.play().catch(() => {});
-      setIsPlaying(true);
+      wantPlayingRef.current = true;
+      try {
+        await a.play();
+        setStatus("");
+      } catch {
+        wantPlayingRef.current = false;
+        setIsPlaying(false);
+        setStatus("再生を開始できませんでした。もう一度「再生」を押してください。");
+      }
     } else {
+      wantPlayingRef.current = false;
       a.pause();
-      setIsPlaying(false);
     }
+  };
+
+  // 通信が途切れて再生が止まったら、止まった位置から読み込み直して再開する
+  const recover = () => {
+    const a = audioRef.current;
+    if (!a || !wantPlayingRef.current || !current) return;
+    if (retryRef.current >= 5) {
+      wantPlayingRef.current = false;
+      setStatus("音声の読み込みに失敗しました。通信環境を確認して、もう一度「再生」を押してください。");
+      return;
+    }
+    retryRef.current += 1;
+    const resumeAt = lastTimeRef.current;
+    setStatus(`通信が途切れたため再接続しています…（${retryRef.current}回目）`);
+    const onReady = () => {
+      a.removeEventListener("loadedmetadata", onReady);
+      a.currentTime = resumeAt;
+      a.playbackRate = rate;
+      a.play().catch(() => {});
+    };
+    a.addEventListener("loadedmetadata", onReady);
+    a.src = `${current.file}?r=${Date.now()}`;
+    a.load();
+  };
+
+  const audioHandlers = {
+    onTimeUpdate: () => {
+      const a = audioRef.current;
+      if (!a) return;
+      if (a.currentTime > lastTimeRef.current + 5) retryRef.current = 0; // 順調に進んだらリトライ回数をリセット
+      if (!a.seeking) lastTimeRef.current = a.currentTime;
+    },
+    onLoadedMetadata: () => {
+      const a = audioRef.current;
+      if (!wantPlayingRef.current) setStatus(""); // 別の音源に切り替えたら前のメッセージを消す
+      if (a) a.playbackRate = rate; // 画面を切り替えてaudioが作り直されても速度を維持
+    },
+    onPlaying: () => setStatus(""),
+    onWaiting: () => { if (wantPlayingRef.current) setStatus("読み込み中…"); },
+    onError: recover,
+    onStalled: () => {
+      // stalled は一時的なこともあるので、少し待っても進んでいなければ復帰処理
+      const t = lastTimeRef.current;
+      setTimeout(() => {
+        const a = audioRef.current;
+        if (a && wantPlayingRef.current && a.readyState < 3 && lastTimeRef.current === t) recover();
+      }, 4000);
+    },
+    onEnded: () => { wantPlayingRef.current = false; },
   };
 
   const seek = (delta: number) => {
@@ -68,10 +132,12 @@ export default function App() {
     if (!a) return;
     const dur = a.duration || Infinity;
     a.currentTime = Math.max(0, Math.min(dur, a.currentTime + delta));
+    lastTimeRef.current = a.currentTime;
   };
 
   const restart = () => {
     if (audioRef.current) audioRef.current.currentTime = 0;
+    lastTimeRef.current = 0;
   };
 
   const gotoNext = () => {
@@ -123,8 +189,10 @@ export default function App() {
             onSeek={seek}
             onRestart={restart}
             onNext={gotoNext}
-            onTop={() => setScreen("top")}
+            onTop={() => { wantPlayingRef.current = false; setScreen("top"); }}
             audioRef={audioRef}
+            audioHandlers={audioHandlers}
+            status={status}
           />
         )}
       </div>
@@ -171,7 +239,7 @@ function TopScreen({
 }
 
 function PlayerScreen({
-  year, no, src, rate, setRate, isPlaying, setIsPlaying, onPlayPause, onSeek, onRestart, onNext, onTop, audioRef,
+  year, no, src, rate, setRate, isPlaying, setIsPlaying, onPlayPause, onSeek, onRestart, onNext, onTop, audioRef, audioHandlers, status,
 }: {
   year: number; no: number; src: string; rate: number;
   setRate: React.Dispatch<React.SetStateAction<number>>;
@@ -179,16 +247,23 @@ function PlayerScreen({
   onPlayPause: () => void; onSeek: (d: number) => void;
   onRestart: () => void; onNext: () => void; onTop: () => void;
   audioRef: React.RefObject<HTMLAudioElement | null>;
+  audioHandlers: {
+    onTimeUpdate: () => void; onLoadedMetadata: () => void; onPlaying: () => void;
+    onWaiting: () => void; onError: () => void; onStalled: () => void; onEnded: () => void;
+  };
+  status: string;
 }) {
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
 
   const onTimeUpdate = () => {
+    audioHandlers.onTimeUpdate();
     const a = audioRef.current;
     if (!a || !a.duration) return;
     setProgress((a.currentTime / a.duration) * 100);
   };
   const onLoaded = () => {
+    audioHandlers.onLoadedMetadata();
     const a = audioRef.current; if (!a) return;
     setDuration(a.duration || 0); setProgress(0);
   };
@@ -202,7 +277,21 @@ function PlayerScreen({
       </div>
 
       <div className="rounded-2xl bg-white shadow p-5">
-        <audio ref={audioRef} src={src} onTimeUpdate={onTimeUpdate} onLoadedMetadata={onLoaded} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onEnded={() => setIsPlaying(false)} className="w-full" />
+        <audio
+          ref={audioRef}
+          src={src}
+          preload="auto"
+          onTimeUpdate={onTimeUpdate}
+          onLoadedMetadata={onLoaded}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onPlaying={audioHandlers.onPlaying}
+          onWaiting={audioHandlers.onWaiting}
+          onStalled={audioHandlers.onStalled}
+          onError={audioHandlers.onError}
+          onEnded={() => { setIsPlaying(false); audioHandlers.onEnded(); }}
+          className="w-full"
+        />
         <div className="mt-4 h-3 w-full rounded-full bg-neutral-200 overflow-hidden">
           <div className="h-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
         </div>
@@ -229,6 +318,8 @@ function PlayerScreen({
             <Btn onClick={() => setRate((r) => Math.min(1.5, +(r + 0.1).toFixed(1)))}>速</Btn>
           </div>
         </div>
+
+        {status && <div className="mt-3 text-sm text-amber-700">{status}</div>}
 
         <div className="mt-4 text-xs text-neutral-500">
           <span>長さ: {duration ? formatTime(duration) : "--:--"}</span>
