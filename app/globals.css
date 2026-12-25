@@ -11,7 +11,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; min-height: 100dvh; padding: 0 16px 60px;
+  margin: 0; min-height: 100dvh; padding: 0 16px 90px; /* 下は、右下に出るNetlifyの札に隠れない分 */
   color: var(--ink); font-family: var(--f-disp); font-size: 16px; line-height: 1.7;
   touch-action: manipulation;
 }
@@ -78,7 +78,7 @@ a.qb { display: flex; flex-direction: column; align-items: center; justify-conte
 .mrow a { border-radius: 999px; border: 1px solid var(--gl-edge); background: var(--gl-bg); box-shadow: var(--gl-sh), var(--gl-hi); display: grid; place-items: center; text-align: center; text-decoration: none; color: var(--ink); flex: 1 1 0; min-height: 52px; padding: 6px 10px; font-weight: 800; font-size: 15px; }
 
 @media (max-width: 560px) {
-  body { padding: 0 10px 40px; }
+  body { padding: 0 10px 90px; }
   body header::before { inset-inline: -10px !important; }
   body header .home img { height: 30px; }
   .qgrid, .qgrid.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
