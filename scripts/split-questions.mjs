@@ -38,7 +38,7 @@ for (const [round, cuts] of Object.entries(CUTS)) {
       "-ac", "1", "-ar", "44100", "-b:a", "64k",
       join(dir, `${id}.mp3`),
     ]);
-    return { id, label, file: `/audio/q/${round}/${id}.mp3`, seconds: Math.round(seconds) };
+    return { id, label, file: `/audio/q/${round}/${id}.mp3`, seconds: Math.floor(seconds) };
   });
 }
 writeFileSync(join(ROOT, "app/questionIndex.json"), JSON.stringify(index, null, 2) + "\n");
