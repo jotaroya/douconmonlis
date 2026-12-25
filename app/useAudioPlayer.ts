@@ -96,7 +96,7 @@ export function useAudioPlayer() {
     (sec: number) => {
       const a = audioRef.current;
       if (!a) return;
-      a.currentTime = Math.max(0, Math.min(a.duration || 0, sec));
+      a.currentTime = Math.max(0, Math.min(a.duration || Infinity, sec));
       sync();
     },
     [sync],

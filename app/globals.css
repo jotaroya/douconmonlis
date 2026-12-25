@@ -1,26 +1,96 @@
-@import "tailwindcss";
-
+/* 見た目の正本は kui.css（解説系アーティファクトの UI基盤 をそのまま写した物。ここでは直さない）。
+   このファイルには、2つのリスニングサイトに共通の組み方だけを書く。 */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --bg: #f3f6fb; --card: #fff; --ink: #1c2333; --sub: #5b6577; --muted: #5b6577; --mut: #5b6577;
+  --line: #d5dcea; --blue: #3d63c9; --red: #e0422f;
+  --tc: #e05a9c; --sc: #e05a9c; /* 英語の色 */
+  --f-disp: var(--jp), "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0; min-height: 100dvh; padding: 0 16px 60px;
+  color: var(--ink); font-family: var(--f-disp); font-size: 16px; line-height: 1.7;
+  touch-action: manipulation;
+}
+button { font-family: inherit; color: var(--ink); cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #3d63c9; outline-offset: 2px; }
+
+/* ヘッダー */
+body header { display: flex; align-items: center; gap: 12px; }
+body header .home { appearance: none; border: 0; background: none; padding: 4px 0; display: flex; min-height: 44px; align-items: center; }
+body header .home img { height: 36px; width: auto; flex: none; margin: 0; display: block; }
+body header .cr { flex: 1; font-size: 14px; font-weight: 700; color: var(--sub); }
+
+main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.hero .rd { font-size: 13px; color: var(--sub); letter-spacing: .06em; }
+.hero h1 { margin: 0; font-size: clamp(22px, 4vw, 30px); line-height: 1.25; font-weight: 800; }
+
+/* まとまり（年度・Part・問題ごと） */
+.tgrp { overflow: hidden; }
+.tgh { display: flex; align-items: center; }
+.tgh h2 { margin: 0; flex: 1; min-width: 0; font-size: 17px; font-weight: 800; line-height: 1.4; }
+.tgh .gn { font-size: 13px; font-weight: 700; color: var(--sub); }
+.qgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.qgrid.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.qgrid.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qb { appearance: none; min-width: 0; min-height: 52px; padding: 4px; font-size: 16px; font-weight: 800; line-height: 1.25; }
+.qb small { display: block; font-size: 12px; font-weight: 700; color: #b8336f; }
+.qb[aria-pressed="true"] { background: var(--on, #c93c82) !important; border-color: transparent !important; color: #fff; }
+.qb[aria-pressed="true"] small { color: #fff; }
+.qb.row { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; text-align: left; font-size: 15px; }
+.qb.row > i { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #fbe3ee; color: #c93c82; }
+.qb.row[aria-pressed="true"] > i { background: #fff; }
+.qb.row > span { flex: 1; min-width: 0; }
+.qb.row > small { font-variant-numeric: tabular-nums; }
+.qb.row:not([aria-pressed="true"]) > small { color: var(--sub); }
+
+/* 再生カード */
+.dcard { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.dhead { display: flex; align-items: center; gap: 10px; padding: 0; }
+.dhead .no { flex: none; background: #c93c82; color: #fff; border-radius: 99px; padding: 3px 15px; font-size: 15px; font-weight: 800; }
+.dhead h1 { margin: 0; flex: 1; min-width: 0; font-size: 19px; font-weight: 800; line-height: 1.4; }
+.prob { background: #f5f7fb; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 16px; }
+.lpui { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.lpui > * { margin: 0; }
+.lrow { gap: 12px; }
+.lpl { width: 64px; height: 64px; background: linear-gradient(180deg, #e05a9c, #c93c82); color: #fff; box-shadow: 0 8px 18px rgba(201, 60, 130, .32), inset 0 1.5px 0 rgba(255, 255, 255, .5); }
+.lrg { height: 44px; accent-color: #c93c82; cursor: pointer; }
+.ltm { font-size: 14px; font-weight: 700; }
+.lrg { min-width: 0; }
+.lsk button, .lsp button { min-height: 46px; white-space: nowrap; }
+.lsp { gap: 10px; font-size: 15px; font-weight: 800; }
+.lsp button { min-width: 64px; font-size: 14px; }
+.lsp output { min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.spin { width: 26px; height: 26px; border: 3px solid rgba(255, 255, 255, .45); border-top-color: #fff; border-radius: 50%; animation: spin .9s linear infinite; }
+.qb .spin { width: 18px; height: 18px; border-color: #f0b6d1; border-top-color: #c93c82; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+.say { min-height: 1.7em; font-size: 14px; font-weight: 700; color: var(--sub); }
+.say.ng { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: #fff0ee; border: 1.5px solid #f0a89f; color: #8f2114; }
+.say span { flex: 1 1 14em; }
+.say button { appearance: none; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #f0a89f; background: #fff; font-weight: 800; font-size: 14px; }
+
+.mrow { display: flex; gap: 8px; }
+.mrow button { appearance: none; flex: 1 1 0; min-height: 52px; padding: 6px 10px; font-weight: 800; font-size: 15px; }
+
+@media (max-width: 560px) {
+  body { padding: 0 10px 40px; }
+  body header::before { inset-inline: -10px !important; }
+  body header .home img { height: 30px; }
+  .qgrid, .qgrid.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qgrid.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .qgrid.n5 .qb { font-size: 14px; }
+  .qgrid.n2 { grid-template-columns: minmax(0, 1fr); }
+  .dcard { padding: 12px 10px 14px; }
+  .prob { padding: 12px 10px 14px; }
+  .lrow { flex-wrap: wrap; }
+  .ltm { margin-left: auto; }
+  .lrg { flex: 1 1 100%; order: 3; }
+  .lsk button { font-size: 13px; padding: 8px 2px; }
+  .lsp button { min-width: 52px; padding: 3px 8px; }
+  .lsp { gap: 6px; }
+  .lsp .lrg { flex: 1 1 0; order: 0; }
 }

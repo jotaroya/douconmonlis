@@ -1,0 +1,260 @@
+/* KUI v1 — 学習空間 解説UI 共通部品（Liquid Glass・白ベース）。デザインの正本はこのファイルだけ。各アーティファクトにはコピーして使う */
+.flb{appearance:none;display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 10px;min-height:32px;font-family:var(--f-disp);font-weight:700;font-size:13px;cursor:pointer;flex:none}
+.flb b{background:#e0422f;color:#fff;border-radius:999px;min-width:20px;padding:0 6px;font-size:13px;line-height:20px;text-align:center}
+.flb[data-n="0"] b{background:#b9c1d1}
+.flg-b{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:0;width:38px;height:34px;font-size:20px;line-height:1;cursor:pointer;flex:none;margin-left:auto}
+.flg-b[aria-pressed="true"]{background:#e0422f;border-color:#e0422f;color:#fff}
+.qb{position:relative}
+.qb.flg::after{content:"⚑";position:absolute;top:1px;right:5px;color:#e0422f;font-size:14px;line-height:1}
+.qb[aria-pressed="true"].flg::after{color:#fff}
+@keyframes flblink{0%,100%{background:#e0422f;box-shadow:0 0 0 0 rgba(224,66,47,.55)}50%{background:#a81f12;box-shadow:0 0 0 6px rgba(224,66,47,0)}}
+.flb.on{animation:flblink 2.6s ease-in-out infinite;border-color:#e0422f;color:#fff}
+.flb.on b{background:#fff;color:#e0422f}
+@media (prefers-reduced-motion:reduce){.flb.on{animation:none;background:#e0422f;color:#fff}}
+.flagmode #navd,.flagmode .eds,.flagmode .hero{display:none}
+#cfm{position:fixed;inset:0;background:rgba(10,14,22,.75);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+#cfm[hidden]{display:none}
+#cfm .cfr{display:flex;gap:10px;margin-top:14px}
+#cfm .cfr button{flex:1;appearance:none;border:1.5px solid var(--ink);background:#fff;color:#222;border-radius:999px;padding:9px 0;font-weight:800;font-size:15px;cursor:pointer}
+#cfm .cfr .dng{background:#e0422f;border-color:#e0422f;color:#fff}
+.flv .fhd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px}
+.flv .fhd h2{margin:0;font-size:20px;flex:1 1 100%}
+.flv .fbtn{appearance:none;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:36px}
+.flv .fu{font-weight:800;font-size:17px;margin:16px 0 8px;padding:2px 10px;border-left:6px solid var(--tc);background:color-mix(in srgb,var(--tc) 10%,var(--card));border-radius:0 8px 8px 0}
+.flv .dcard{margin-bottom:12px}
+.flv .empty2{padding:18px 4px;color:var(--muted);line-height:1.8}
+.dhead .flg-b{margin-left:auto}
+.hlc .stars{box-shadow:none;margin:0 0 10px}
+.hlc .flh{margin-top:12px}
+header img{flex:0 1 106px;min-width:36px;object-fit:contain;object-position:left center;height:26px;width:auto;margin-right:auto}
+header{gap:6px}
+.dhead{position:relative;padding-right:46px}
+.dhead .flg-b{position:absolute;right:0;top:-2px;margin:0;width:36px;height:32px}
+@media (max-width:420px){.flb #flt{display:none}}
+.lisfig{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;margin:2px 0}
+.lisfig[src$="lis3.png"]{max-width:380px;margin-inline:auto}
+
+
+/* ===== Liquid Glass（白ベース）— Apple HIG: ガラスは操作・ナビの層だけ。本文は白い面。ガラスの上にガラスを重ねない ===== */
+:root{
+  --gl-bg:linear-gradient(160deg,rgba(255,255,255,.80),rgba(255,255,255,.46));
+  --gl-bg-strong:linear-gradient(160deg,rgba(255,255,255,.90),rgba(255,255,255,.64));
+  --gl-blur:blur(22px) saturate(1.8);
+  --gl-edge:rgba(255,255,255,.9);
+  --gl-sh:0 10px 30px rgba(24,34,80,.14),0 1px 3px rgba(24,34,80,.08);
+  --gl-hi:inset 0 1.5px 0 rgba(255,255,255,.98),inset 0 -1px 1px rgba(255,255,255,.35);
+  --card-sh:0 1px 2px rgba(24,34,80,.05),0 10px 30px rgba(24,34,80,.07);
+  --hair:rgba(24,34,80,.09);
+}
+@media (prefers-reduced-transparency:reduce){:root{--gl-bg:#fff;--gl-bg-strong:#fff;--gl-blur:none;--gl-edge:rgba(24,34,80,.14)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--gl-bg:rgba(255,255,255,.96);--gl-bg-strong:#fff}}
+
+/* 白ベース：ごく薄い色のにじみだけ（ガラスが光を拾えるように） */
+body,body.flagmode{background-color:#fff;background-image:
+  radial-gradient(70% 34% at 6% -4%,rgba(90,140,255,.10),transparent 72%),
+  radial-gradient(60% 30% at 100% 4%,rgba(255,120,170,.08),transparent 72%);background-attachment:fixed}
+
+/* ---- ヘッダー：スクロールエッジ＋グループ化したガラスのカプセル ---- */
+body header{background:none!important;border:0!important;box-shadow:none!important;position:sticky;top:0;z-index:40;padding:10px 0 12px;margin-top:-6px;gap:8px;isolation:isolate}
+body header::before{content:"";position:absolute;inset:-14px -16px -8px;z-index:-1;pointer-events:none;background:linear-gradient(#fff 0,rgba(255,255,255,.88) 58%,rgba(255,255,255,0));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 64%,transparent);mask-image:linear-gradient(#000 64%,transparent)}
+.gl-grp{display:inline-flex;align-items:center;flex:none;gap:0;padding:3px;border-radius:999px;background:var(--gl-bg);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);border:1px solid var(--gl-edge);box-shadow:var(--gl-sh),var(--gl-hi)}
+.gl-grp>button{appearance:none;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink);min-height:34px!important;min-width:38px;padding:0 11px!important;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:var(--f-disp);font-weight:800;font-size:14px;cursor:pointer;transition:background .2s,transform .15s}
+.gl-grp>button+button{position:relative}
+.gl-grp>button+button::before{content:"";position:absolute;left:-1px;top:9px;bottom:9px;width:1px;background:var(--hair)}
+.gl-grp>button:active{transform:scale(.94);background:rgba(24,34,80,.07)!important}
+.gl-grp .hpb.pl{background:linear-gradient(180deg,#3a3f52,#1c2030)!important;color:#fff}
+.gl-grp svg{flex:none}
+.gl-flag>.flb{min-width:54px;padding:0 12px!important}
+.flb b{background:linear-gradient(180deg,#ff6a55,#e0422f);color:#fff;box-shadow:0 2px 6px rgba(224,66,47,.4)}
+.flb[data-n="0"] b{background:#c9cfdc;box-shadow:none}
+@keyframes flblink{0%,100%{background:linear-gradient(180deg,#ff6a55,#e0422f)!important;box-shadow:0 0 0 0 rgba(224,66,47,.5)}50%{background:linear-gradient(180deg,#e0422f,#a81f12)!important;box-shadow:0 0 0 7px rgba(224,66,47,0)}}
+.gl-flag>.flb.on{animation:flblink 2.6s ease-in-out infinite;color:#fff}
+.gl-flag>.flb.on b{background:#fff;color:#e0422f}
+
+/* ---- セグメント（全問解説｜丁寧解説 / 大問ごと｜★ごと）：ガラスのつまみ ---- */
+.eds,.seg{background:rgba(110,118,150,.13)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 3px rgba(24,34,80,.10);border:1px solid rgba(255,255,255,.6)}
+.eds{border-radius:24px!important;padding:4px!important}
+.ed{border-radius:20px!important;color:var(--ink)!important;transition:background .25s,box-shadow .25s}
+.ed small{color:var(--muted)!important;opacity:1!important}
+.ed[aria-selected="true"]{background:var(--gl-bg-strong)!important;color:var(--ink)!important;box-shadow:0 4px 14px rgba(24,34,80,.16),var(--gl-hi),0 0 0 1px rgba(255,255,255,.9)}
+.ed[aria-selected="true"] small{color:var(--sub)!important}
+.seg button{color:var(--ink)!important;transition:background .25s,box-shadow .25s}
+.seg button[aria-pressed="true"]{background:var(--gl-bg-strong)!important;color:var(--ink)!important;box-shadow:0 3px 10px rgba(24,34,80,.16),var(--gl-hi),0 0 0 1px rgba(255,255,255,.9)}
+
+/* ---- 教科セレクタ：ガラスのカプセル ---- */
+.navd>summary{border-radius:20px!important;border:1px solid var(--gl-edge)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--sc,#888) 16%,rgba(255,255,255,.82)),rgba(255,255,255,.5))!important;-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-sh),var(--gl-hi);min-height:48px}
+.navd .subjs button{border-radius:16px!important;border:1px solid var(--hair)!important;background:#fff!important}
+.navd .subjs button[aria-pressed=true]{background:var(--sc,var(--ink))!important;color:#fff;border-color:transparent!important}
+
+/* ---- 本文（コンテンツ層）：白い面。ガラスにしない ---- */
+.tgrp{background:#fff!important;border:1px solid var(--hair)!important;border-radius:24px!important;box-shadow:var(--card-sh)}
+.tgh{border-left:0!important;padding:14px 16px!important;gap:12px;min-height:56px}
+.tgh::before{content:"";flex:none;width:6px;height:24px;border-radius:99px;background:var(--tc)}
+.qgrid{padding:2px 12px 14px;gap:8px}
+.qgrid .qb,.qb{background:#fff!important;border:1px solid color-mix(in srgb,var(--tc) 40%,#fff)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(24,34,80,.05)}
+.qb[aria-pressed="true"]{background:var(--tc)!important;border-color:var(--tc)!important;box-shadow:0 6px 16px color-mix(in srgb,var(--tc) 40%,transparent)}
+.dcard,.det{background:#fff!important;border:1px solid color-mix(in srgb,var(--tc,#888) 28%,#fff)!important;border-radius:26px!important;box-shadow:var(--card-sh)}
+.dcard .dq{background:#f5f7fb!important;border:1px solid var(--hair)!important;border-radius:16px!important}
+.listen{background:#fff;border:1px solid var(--hair)!important;border-radius:24px!important;box-shadow:var(--card-sh)}
+.flv .fu{border:0;border-left:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:2px 4px;font-size:18px;display:flex;align-items:center;gap:10px}
+.flv .fu::before{content:"";width:6px;height:22px;border-radius:99px;background:var(--tc)}
+
+/* ---- 解答のひらく／とじる：プロミネント・ガラス ---- */
+.fgl{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;min-height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.55);color:#fff;font-family:var(--f-disp);font-weight:800;font-size:16px;cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 72%,#fff),var(--tc));box-shadow:0 10px 24px color-mix(in srgb,var(--tc) 38%,transparent),inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -2px 6px rgba(0,0,0,.12);text-shadow:0 1px 1px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s}
+.fgl:active{transform:scale(.97)}
+.fgl.on,.fgc{background:var(--gl-bg-strong);color:var(--ink);text-shadow:none;border:1px solid var(--gl-edge);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-sh),var(--gl-hi)}
+.fgc{margin-top:16px}
+.fans{animation:fansin .3s ease}
+@keyframes fansin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fans{animation:none}.gl-flag>.flb.on{animation:none;background:linear-gradient(180deg,#ff6a55,#e0422f)!important}}
+.mrow button{border-radius:999px!important;border:1px solid var(--gl-edge)!important;background:var(--gl-bg)!important;color:var(--ink);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-sh),var(--gl-hi);min-height:46px}
+.mrow button:disabled{opacity:.4}
+
+/* 旗ボタン（⚐）・「旗をぜんぶはずす」 */
+.flg-b{background:var(--gl-bg-strong);border:1px solid var(--gl-edge);color:var(--sub);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 3px 10px rgba(24,34,80,.12),var(--gl-hi)}
+.flg-b[aria-pressed="true"]{background:linear-gradient(180deg,#ff6a55,#e0422f);border-color:rgba(255,255,255,.6);color:#fff;box-shadow:0 5px 14px rgba(224,66,47,.42),inset 0 1.5px 0 rgba(255,255,255,.55)}
+.flv .fbtn{background:var(--gl-bg);border:1px solid var(--gl-edge);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-sh),var(--gl-hi);min-height:42px;padding:0 18px}
+
+/* ---- 浮かぶリスニングプレーヤー：画面端から少し離したガラスのシート ---- */
+.lmp{left:10px!important;right:10px!important;bottom:max(10px,env(safe-area-inset-bottom))!important;max-width:700px;margin:0 auto!important;border:1px solid var(--gl-edge)!important;border-radius:32px!important;background:var(--gl-bg-strong)!important;-webkit-backdrop-filter:blur(30px) saturate(1.9);backdrop-filter:blur(30px) saturate(1.9);box-shadow:0 18px 50px rgba(24,34,80,.26),var(--gl-hi)!important;padding:12px 16px 14px!important}
+.lmp .lpl,.listen .lpl{background:linear-gradient(180deg,#3a3f52,#171a28);box-shadow:0 8px 18px rgba(23,26,40,.35),inset 0 1.5px 0 rgba(255,255,255,.28)}
+.lsk button{border:1px solid var(--gl-edge)!important;border-radius:999px!important;background:var(--gl-bg)!important;box-shadow:0 4px 12px rgba(24,34,80,.10),var(--gl-hi);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lsp button{border:1px solid var(--hair)!important;background:rgba(255,255,255,.7)}
+.lsp button.on{background:linear-gradient(180deg,#3a3f52,#171a28)!important;color:#fff;border-color:transparent!important}
+.lmx{border:1px solid var(--gl-edge)!important;background:var(--gl-bg)!important;border-radius:999px!important}
+
+/* ---- モーダル（★?・QR・確認）：ガラスのシート ---- */
+#hlm,#qrm,#cfm{background:rgba(24,30,56,.30)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.qrc{border:1px solid var(--gl-edge);border-radius:32px!important;background:var(--gl-bg-strong)!important;-webkit-backdrop-filter:blur(30px) saturate(1.9);backdrop-filter:blur(30px) saturate(1.9);box-shadow:0 24px 70px rgba(24,34,80,.34),var(--gl-hi);padding:20px!important}
+.qrx{border-radius:999px!important;min-height:46px;padding:0 26px!important;background:linear-gradient(180deg,#3a3f52,#171a28)!important;box-shadow:0 8px 18px rgba(23,26,40,.3),inset 0 1.5px 0 rgba(255,255,255,.28)}
+.hlc .stars{background:#fff;border:1px solid var(--hair);border-radius:20px;box-shadow:none}
+#cfm .cfr button{border-radius:999px;min-height:46px;border:1px solid var(--hair);background:#fff}
+#cfm .cfr .dng{background:linear-gradient(180deg,#ff6a55,#e0422f);color:#fff;border-color:transparent}
+
+/* 微調整 */
+:root{--gl-bg-strong:linear-gradient(160deg,rgba(255,255,255,.94),rgba(255,255,255,.80))}
+.lmp{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.86))!important}
+.qrc{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.84))!important}
+.hlc .qrx,.qrc>.qrx{display:block;margin:16px auto 0}
+.tgrp .dcard{border-radius:20px!important;margin:4px 10px 14px}
+.flv .dcard{margin:0 0 16px}
+.gl-flag>.flb.on{background:linear-gradient(180deg,#ff6a55,#e0422f)!important;color:#fff}
+@keyframes flblink2{0%,100%{filter:brightness(1);box-shadow:0 0 0 0 rgba(224,66,47,.5)}50%{filter:brightness(.8);box-shadow:0 0 0 7px rgba(224,66,47,0)}}
+.gl-flag>.flb.on{animation:flblink2 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.gl-flag>.flb.on{animation:none}}
+.hero .pv{display:none}
+.tgh{scroll-margin-top:84px}
+
+/* ---- リスニングプレーヤー ---- */
+
+.listen{margin:8px 0 14px;padding:12px 14px;border:2px solid var(--sc,#a07a00);border-radius:14px;background:var(--card,#fff)}
+.listen .lh{display:flex;gap:10px;align-items:center}.listen .lic{font-size:26px}.listen small{display:block;color:var(--mut,#666);font-size:12px}
+.lrow{display:flex;align-items:center;gap:8px;margin:8px 0 6px}.lpl{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:#222;color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0}.lrg{flex:1;min-width:0;accent-color:#222}.ltm{flex:none;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mut,#666)}
+.lsk{display:flex;gap:8px;margin:2px 0 8px}.lsk button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #888;border-radius:10px;background:transparent;color:inherit;padding:8px 6px;font:inherit;font-weight:700;font-size:14px}.lsp{display:flex;gap:6px;align-items:center;font-size:13px}
+.lsp button{border:1.5px solid #888;border-radius:99px;background:transparent;color:inherit;padding:3px 12px;font:inherit;font-weight:700}
+.lsp button.on{background:#222;color:#fff;border-color:#222}.listen .ln{margin:6px 0 0;font-size:12px;color:var(--mut,#666)}
+.hpb{appearance:none;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 9px;min-height:32px;flex:none;cursor:pointer}
+.hpb.pl{background:var(--ink);color:var(--bg)}
+.lmp{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card,#fff);color:var(--ink);border-top:2px solid var(--ink);box-shadow:0 -4px 16px rgba(0,0,0,.18);padding:10px 14px max(12px,env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.lmp[hidden]{display:none}.lmh{display:flex;justify-content:space-between;align-items:center}.lmx{border:1.5px solid #888;border-radius:99px;background:transparent;color:inherit;padding:3px 12px;font:inherit;font-weight:700;font-size:13px}
+body.lmo{padding-bottom:220px}
+
+/* ---- 「要点と対策」系の語彙（.grp/.gh/.det/.sgrp）にも同じ見た目を適用 ---- */
+.grp,.sgrp{background:#fff!important;border:1px solid var(--hair)!important;border-radius:24px!important;box-shadow:var(--card-sh)}
+.gh,.sgh{border-left:0!important;padding:14px 16px!important;gap:12px}
+.gh::before{content:"";flex:none;width:6px;height:24px;border-radius:99px;background:var(--tc)}
+.sgb .grp{box-shadow:none;border-radius:20px!important}
+.det .prob{border-radius:16px}
+.units button,.grades button{border-radius:16px!important}
+.grades button[aria-pressed="true"]{background:linear-gradient(180deg,#3a3f52,#171a28);color:#fff;border-color:transparent}
+.nv{border-radius:999px!important;background:var(--gl-bg)!important;border:1px solid var(--gl-edge)!important;-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-sh),var(--gl-hi);min-height:46px}
+.nv:hover{color:var(--ink)!important}
+.det .iq,.iq{border-radius:18px}
+.iq .ab{border-radius:999px;border:1px solid var(--gl-edge);background:var(--gl-bg-strong);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-sh),var(--gl-hi);color:var(--ink);min-height:46px}
+
+/* ===== 統一: 手書き風フォントをやめ、道コンと同じゴシック＋色バーの見出しに（要点と対策の単元見出しなど） ===== */
+:root{--hand:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif}
+header h1{font-weight:800;color:var(--ink)}
+.uh{gap:4px 10px;align-items:center;flex-wrap:nowrap;border-left:8px solid var(--blue);padding-left:10px;margin:2px 0 12px}
+.uh .big{font-family:var(--hand);font-weight:800;font-size:15px;line-height:1;min-width:34px;height:34px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;background:var(--blue);color:#fff;flex:none;box-shadow:0 2px 6px rgba(24,34,80,.18),inset 0 1px 0 rgba(255,255,255,.35)}
+.uh h2{font-family:var(--hand);font-weight:800;font-size:22px;line-height:1.25;flex:1 1 auto}
+.uh .pg{font-size:11.5px;color:var(--sub);align-self:flex-end;white-space:nowrap}
+@media (max-width:420px){.uh{flex-wrap:wrap}.uh .pg{flex:1 1 100%;align-self:auto}}
+.empty b{font-weight:800}
+
+/* ===== 統一: 詳細カードを道コンの問題カードと同じ質感に ===== */
+.det{border:1px solid var(--hair);border-radius:22px;box-shadow:var(--card-sh);background:#fff}
+.det .dh .no{border-radius:999px;padding:2px 14px;font-size:16px}
+.det .dh .tg{border:1px solid var(--hair);background:#f5f7fb}
+.det .ansbox,.det .oboe,.det .warn,.det .try,.det .mhd,.det .tip,.det .why{border-radius:16px}
+.det .mseg{border-radius:999px;background:var(--gl-bg);border:1px solid var(--gl-edge);box-shadow:var(--gl-sh),var(--gl-hi)}
+.det .mseg button{border-radius:999px}
+.dnav .nv{border-radius:999px}
+.det.sec-renshu,.sec-renshu .qb{--tc:#4a6bb5}
+.det{position:relative}
+.det .dh{padding-right:48px}
+.det .dh .flg-b{position:absolute;top:12px;right:12px;margin:0}
+
+/* ===== 統一: 色つきの枠をやわらかい白ベース＋左の色バーに ===== */
+.det .ansbox{background:#fff;border:1px solid var(--hair);border-left:6px solid #d92d20;box-shadow:var(--card-sh)}
+.det .oboe{background:#fff;border:1px solid var(--hair);border-left:6px solid #f0a000;box-shadow:var(--card-sh)}
+.det .oboe .lb{background:#fff4d6;color:#8a5a00;border-radius:999px}
+.det .warn{background:#fff;border:1px solid var(--hair);border-left:6px solid #e0422f}
+.det .try{background:#f5f7fb;border:1px solid var(--hair)}
+.det .mwhy,.det .wkb{background:#fff8e6;border:1px solid var(--hair);border-radius:14px}
+.det .mhd .mth{gap:8px}
+.det .steps>li .sn2,.det .sn2{box-shadow:0 2px 6px rgba(24,34,80,.2)}
+.det .steps .sb>.eq,.det .steps .sb>.chk,.det .steps .sb>.dm{border-radius:14px}
+
+/* ===== ゆとり: 枠どうしの間隔・内側の余白を広げ、色バーは内側に（マテリアル風の浮いたカード） ===== */
+.det .fans{display:flex;flex-direction:column;gap:18px}
+.det{gap:18px;padding:18px 16px 20px}
+.det .ansbox{border-left:0;box-shadow:inset 7px 0 0 #d92d20,var(--card-sh);padding:14px 18px 14px 22px;border-radius:18px}
+.det .oboe{border-left:0;box-shadow:inset 7px 0 0 #f0a000,var(--card-sh);padding:16px 18px 16px 24px;border-radius:18px}
+.det .warn{border-left:0;box-shadow:inset 7px 0 0 #e0422f,var(--card-sh);padding:14px 18px 14px 24px;border-radius:18px}
+.det .try{padding:16px 18px;border-radius:18px;box-shadow:var(--card-sh)}
+.det .mwhy{padding:12px 16px;margin-top:10px}
+.det #mbody{margin-top:4px}
+.det .steps>li{margin-bottom:6px}
+.det .steps .sb>*{margin-top:10px}
+.det .mseg{margin:2px 0 4px}
+.det .dok{padding:4px 2px}
+.det .fgl{margin-top:6px}
+
+/* ===== 左バーのアクセントカードをやめる: 色は「うすい塗り＋細い枠＋ラベル」だけで示す ===== */
+.det .ansbox{border:1.5px solid color-mix(in srgb,#d92d20 35%,#fff)!important;background:color-mix(in srgb,#d92d20 5%,#fff)!important;box-shadow:var(--card-sh)!important}
+.det .oboe{border:1.5px solid color-mix(in srgb,#f0a000 40%,#fff)!important;background:color-mix(in srgb,#f0a000 8%,#fff)!important;box-shadow:var(--card-sh)!important;padding:16px 18px!important}
+.det .warn{border:1.5px solid color-mix(in srgb,#e0422f 32%,#fff)!important;background:color-mix(in srgb,#e0422f 5%,#fff)!important;box-shadow:var(--card-sh)!important;padding:14px 18px!important}
+.det .chk,.det .why,.det .wkb,.det .mwhy,.prf,.note,.flv .fc,.os .otr{border-left:0!important;border-radius:14px!important;border:1px solid var(--hair)!important}
+.det .chk{background:color-mix(in srgb,#2a9d3a 8%,#fff)}
+.det .why{background:color-mix(in srgb,var(--blue) 7%,#fff)}
+.det .wkb{background:color-mix(in srgb,#7c4dff 7%,#fff)}
+.det .mwhy{background:color-mix(in srgb,#e8a400 9%,#fff)}
+.prf{padding:10px 14px 12px}
+.iq{border-left:1.5px solid var(--line)!important;border-radius:18px!important}
+.uh{border-left:0!important;padding-left:0!important}
+.gh::before,.tgh::before,.flv .fu::before{width:12px;height:12px;border-radius:50%}
+.gh,.sgh{border-left:0!important}
+.phead2{border-left:0!important;padding-left:0!important;display:flex;align-items:center;gap:10px}
+.phead2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--tc);flex:none}
+.flv .fu{border-left:0!important}
+.dintro{border:1px solid var(--hair)!important;border-left:1px solid var(--hair)!important;border-radius:16px!important;background:color-mix(in srgb,var(--blue) 7%,#fff)!important;padding:12px 16px!important}
+
+/* ===== 数式は KaTeX ===== */
+.katex{font-size:1.12em;text-indent:0}
+.mi .katex{font-size:1.08em}
+.dm .katex,.er .katex,.sr .katex{font-size:1.15em}
+.katex .cancel-lbl,.katex-html .overset{line-height:1}
+.tex-err{color:#c00}
+.katex{white-space:normal}
+.dm,.er .em,.sr>div{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* v16（2026-11-16）: 数式・表の横スクロールの灰色の線（スクロールバー）を出さない。指でのスクロールはそのまま */
+.dm,.er .em,.sr>div,.eq,.tbw,.gw,.tbi,.kb .dm,.kb .eq,.kb .tbw,.kb .gw{scrollbar-width:none}
+.dm::-webkit-scrollbar,.er .em::-webkit-scrollbar,.eq::-webkit-scrollbar,.tbw::-webkit-scrollbar,.gw::-webkit-scrollbar,.tbi::-webkit-scrollbar,.sr>div::-webkit-scrollbar,.kb .dm::-webkit-scrollbar,.kb .eq::-webkit-scrollbar,.kb .tbw::-webkit-scrollbar,.kb .gw::-webkit-scrollbar{display:none}
+.er .em,.sr>div{overflow-y:hidden;padding:4px 0}
+/* v16: 問題の一覧を「番号＋見出し」の行にする（data.json に rows:true） */
+.qgrid.rows{grid-template-columns:1fr}.qb.row{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:10px 16px;min-height:50px;text-align:left}.qb.row .ql{flex:none;min-width:58px}.qb.row small.qtt{white-space:normal;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink);opacity:.82}.qb.row[aria-pressed="true"] small.qtt{color:#fff;opacity:.95}
+/* v16: ヘッダーにサイト名（data.json に site） */
+header.hasname img{height:24px;width:auto;margin-right:0}header .snm{font-weight:800;font-size:18px;letter-spacing:.03em;white-space:nowrap;margin-right:auto;color:var(--ink)}
+/* v16: 問題文の行間（分数を \dfrac で大きく出すため） */
+.prob .bp{line-height:2.15}.prob .bp .katex{font-size:1.12em}
