@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "GITHUB_PAGES=1 next build && touch out/.nojekyll",
     "start": "next start",
     "lint": "eslint"
   },
