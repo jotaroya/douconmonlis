@@ -1,0 +1,4 @@
+:HL["/douconmonlis/_next/static/chunks/1f1cb9fee9f520fc.css","style"]
+:HL["/douconmonlis/_next/static/chunks/1d2ea8b5070bcf7f.css","style"]
+:HL["/douconmonlis/_next/static/media/ad9c66e761fed85a-s.p.111d6998.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+0:{"buildId":"LkCR1ERbtmU7d64lAllVn","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":true},"staleTime":300}
