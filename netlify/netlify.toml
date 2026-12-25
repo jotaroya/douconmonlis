@@ -1,0 +1,13 @@
+[build]
+  publish = "site"
+  command = "node fetch-audio.mjs"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/audio/*"
+  [headers.values]
+    Cache-Control = "private, max-age=86400"

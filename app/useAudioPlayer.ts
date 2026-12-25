@@ -6,16 +6,19 @@ export type PlayerStatus = "stopped" | "loading" | "playing" | "error";
 /** 読み込みがこの秒数を超えたら「時間がかかっています」と知らせる */
 const SLOW_MS = 10_000;
 
+/** 選んだ速さは、次の回のページでも使う */
+const RATE_KEY = "doulis_rate";
+
 /**
  * 1つの <audio> を使い回すプレーヤー。
  * 表示用の状態は、押した回数ではなく <audio> の実際の状態から決める。
  */
-export function useAudioPlayer() {
+export function useAudioPlayer(firstSrc: string) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const resumeAt = useRef(0);
   const [status, setStatus] = useState<PlayerStatus>("stopped");
   const [slow, setSlow] = useState(false);
-  const [rate, setRate] = useState(1);
+  const [rate, setRateState] = useState(1);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
@@ -28,6 +31,21 @@ export function useAudioPlayer() {
     else setStatus("playing");
     setTime(a.currentTime);
     setDuration(Number.isFinite(a.duration) ? a.duration : 0);
+  }, []);
+
+  useEffect(() => {
+    const saved = Number(sessionStorage.getItem(RATE_KEY));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 書き出したHTMLと食い違わないよう、表示後に読む
+    if (saved >= 0.5 && saved <= 1.5) setRateState(saved);
+    sync(); // 表示より先に読み込みが終わっている・失敗していることがある
+  }, [sync]);
+
+  const setRate = useCallback((change: number | ((r: number) => number)) => {
+    setRateState((r) => {
+      const next = typeof change === "function" ? change(r) : change;
+      sessionStorage.setItem(RATE_KEY, String(next));
+      return next;
+    });
   }, []);
 
   // 新しい音声を読み込むと速さは defaultPlaybackRate に戻るので、両方に入れる
@@ -118,6 +136,7 @@ export function useAudioPlayer() {
 
   const audioProps = {
     ref: audioRef,
+    src: firstSrc,
     preload: "metadata" as const,
     onLoadedMetadata,
     onPlay: sync,

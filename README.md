@@ -1,36 +1,18 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 道コン問リス
 
-## Getting Started
+道コン過去問の英語リスニングを、年度と回をえらんで聞くサイト。https://doukon-monlis.netlify.app/
 
-First, run the development server:
+このブランチは Netlify 版。`main` は今の Vercel のサイトで、中身が違うので混ぜない。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- 回ごとのURL：`/<年度>/<回>/`（紙のQRの行き先。変えない）
+- 2025年度から先は合言葉がいる（`netlify/edge-functions/gate.ts`）。合言葉は Netlify の環境変数 `PASSPHRASE`、鍵は `GATE_KEY`。
+- 2025年度から先の音声と合言葉は、公開リポジトリのここには入れない。
+- 第6回は載せない。
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 回を足す・直す
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. 通しの音声を `<年度>_no<回>.mp3` の名前で1つのフォルダに置き、切れ目の時刻を `scripts/cuts.mjs` に足す。
+2. `node scripts/build-audio.mjs <音声の出力> public/audio <2025年度からの音声>`
+3. `npm run build`
+4. `node scripts/pack-netlify.mjs <音声の出力> <送るフォルダ> <前回の audio-manifest.json>`
+5. 送るフォルダの `1/`、`2/` … を順に Netlify へ送る。一度に送れる大きさに限りがあるので、残りの音声はビルドのときに公開中のサイトから取ってくる（`netlify/fetch-audio.mjs`）。

@@ -1,13 +1,6 @@
 import type { NextConfig } from "next";
 
-// GitHub Pages 用の書き出し（npm run build:pages）のときだけ静的ページにする。
-// 何も付けない npm run build は、これまでどおり。
-const pages = process.env.GITHUB_PAGES === "1";
-const basePath = pages ? "/douconmonlis" : "";
-
-const nextConfig: NextConfig = {
-  ...(pages ? { output: "export" as const, basePath } : {}),
-  env: { NEXT_PUBLIC_BASE_PATH: basePath },
-};
+// 静的に書き出して Netlify に置く（scripts/pack-netlify.mjs）。
+const nextConfig: NextConfig = { output: "export", trailingSlash: true };
 
 export default nextConfig;

@@ -2,18 +2,18 @@
 import React from "react";
 import type { Player, PlayerStatus } from "./useAudioPlayer";
 
-// 2つのリスニングサイト（道コン問リス・リスニング10番勝負）で共通の画面部品。
+// 画面部品。リスニング10番勝負の app/ui.tsx と形をそろえている。
 // 形とクラス名は、解説系アーティファクトの UI基盤（kui）に合わせている。
 
-export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
-export function SiteHeader({ name, onHome }: { name: string; onHome: () => void }) {
+export function SiteHeader({ name }: { name: string }) {
   return (
     <header>
-      <button type="button" className="home" onClick={onHome} aria-label="トップへ">
+      {/* ページを移るたびに合言葉を確かめるので、next/link でなく普通のリンクにする */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- ページを開き直して音声を必ず止める */}
+      <a className="home" href="/" aria-label="トップへ">
         {/* eslint-disable-next-line @next/next/no-img-element -- 静的に書き出すので、そのまま置く */}
-        <img src={`${BASE_PATH}/kui/logo.png`} alt="学習空間" />
-      </button>
+        <img src="/kui/logo.png" alt="学習空間" />
+      </a>
       <span className="cr">{name}</span>
     </header>
   );
@@ -40,12 +40,12 @@ export function Group({ title, count, grid, children }: { title: string; count?:
   );
 }
 
-export function MoveRow({ onTop, onNext, next }: { onTop: () => void; onNext: () => void; next: string }) {
+export function MoveRow({ top, next }: { top: string; next: string }) {
   return (
-    <div className="mrow">
-      <button type="button" onClick={onTop}>↑ 回を えらびなおす</button>
-      <button type="button" onClick={onNext}>{next} ▶</button>
-    </div>
+    <nav className="mrow">
+      <a href={top}>↑ 回を えらびなおす</a>
+      <a href={next}>つぎの 回 ▶</a>
+    </nav>
   );
 }
 
