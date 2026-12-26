@@ -20,9 +20,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 
 /* ヘッダー */
 body header { display: flex; align-items: center; gap: 12px; }
-body header .home { appearance: none; border: 0; background: none; padding: 4px 0; display: flex; min-height: 44px; align-items: center; }
-body header .home img { height: 36px; width: auto; flex: none; margin: 0; display: block; }
-body header .cr { flex: 1; font-size: 14px; font-weight: 700; color: var(--sub); }
+body header .home { display: flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 800; color: var(--ink); text-decoration: none; }
 
 main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 .hero .rd { font-size: 13px; color: var(--sub); letter-spacing: .06em; }
@@ -80,8 +78,7 @@ a.qb { display: flex; flex-direction: column; align-items: center; justify-conte
 @media (max-width: 560px) {
   body { padding: 0 10px 90px; }
   body header::before { inset-inline: -10px !important; }
-  body header .home img { height: 30px; }
-  .qgrid, .qgrid.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .qgrid, .qgrid.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .qgrid.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .qgrid.n5 .qb { font-size: 14px; }
   .qgrid.n2 { grid-template-columns: minmax(0, 1fr); }

@@ -9,11 +9,7 @@ export function SiteHeader({ name }: { name: string }) {
   return (
     <header>
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- ページを開き直して音声を必ず止める */}
-      <a className="home" href="/" aria-label="トップへ">
-        {/* eslint-disable-next-line @next/next/no-img-element -- 静的に書き出すので、そのまま置く */}
-        <img src="/kui/logo.png" alt="学習空間" />
-      </a>
-      <span className="cr">{name}</span>
+      <a className="home" href="/">{name}</a>
     </header>
   );
 }
