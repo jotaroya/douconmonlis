@@ -15,8 +15,7 @@ export default function Top() {
               {list.map((r) => (
                 // ページごと開き直して、音声を必ず止める（next/link は使わない）
                 <a key={r.no} className="qb" href={roundPath(r)}>
-                  <span>第{r.no}回</span>
-                  {r.questions.length > 0 && <small>問題ごと</small>}
+                  第{r.no}回
                 </a>
               ))}
             </Group>
