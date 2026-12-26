@@ -14,7 +14,7 @@ async function place([path, want]) {
     if (sha(readFileSync(file)) !== want) throw new Error(`中身が違う: ${path}`);
     return;
   }
-  const res = await fetch(`${process.env.URL}/${path}`, { headers: { "x-gate-key": process.env.GATE_KEY } });
+  const res = await fetch(`${process.env.URL}/${path}`);
   if (!res.ok) throw new Error(`取れない: ${path} (${res.status})`);
   const body = Buffer.from(await res.arrayBuffer());
   if (sha(body) !== want) throw new Error(`公開中の物と中身が違う: ${path}`);

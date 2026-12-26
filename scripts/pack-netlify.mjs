@@ -47,7 +47,6 @@ parts.forEach((part, i) => {
   }
   cpSync(join(ROOT, "netlify/netlify.toml"), join(dir, "netlify.toml"));
   cpSync(join(ROOT, "netlify/fetch-audio.mjs"), join(dir, "fetch-audio.mjs"));
-  cpSync(join(ROOT, "netlify/edge-functions"), join(dir, "netlify/edge-functions"), { recursive: true });
   const upTo = Object.fromEntries(Object.entries(manifest).filter(([path]) => !notYet.has(path)));
   writeFileSync(join(dir, "audio-manifest.json"), JSON.stringify(upTo, null, 1));
 });

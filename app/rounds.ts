@@ -6,9 +6,6 @@ export type Round = { year: number; no: number; questions: Question[] };
 export const rounds = data as Round[]; // 古い順
 export const years = Array.from(new Set(rounds.map((r) => r.year))).sort((a, b) => b - a); // 新しい年が上
 
-/** この年度から先は合言葉がいる。実際に止めるのは netlify/edge-functions/gate.ts */
-export const LOCKED_FROM = 2025;
-
 export const roundPath = (r: { year: number; no: number }) => `/${r.year}/${r.no}/`;
 export const fullSrc = (r: Round) => `/audio/${r.year}/${r.no}/full.mp3`;
 export const questionSrc = (r: Round, id: string) => `/audio/${r.year}/${r.no}/q/${id}.mp3`;
