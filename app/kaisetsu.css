@@ -14,8 +14,6 @@
 .ks-no { font-size: 17px; font-weight: 800; }
 .ks-star { padding: 1px 10px; border-radius: 99px; background: #fff3d6; color: #7a5200; font-size: 14px; font-weight: 800; }
 .ks-pt { font-size: 14px; font-weight: 700; color: var(--sub); }
-.ks-flag { appearance: none; margin-left: auto; min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; color: var(--sub); font-size: 13px; font-weight: 800; }
-.ks-flag[aria-pressed="true"] { border-color: #e0422f; background: #e0422f; color: #fff; }
 .ks-ask { font-weight: 700; }
 .ks-pic { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
 .ks-opts { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }

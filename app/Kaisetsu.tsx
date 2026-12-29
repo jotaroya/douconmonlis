@@ -43,15 +43,15 @@ const storage = {
 type Now = { unit: string; time: number; playing: boolean };
 type PlayLine = (unit: string, span: [number, number]) => void;
 
-export function KaisetsuPanel({ data, unitId, picBase, flagBase, now, playLine, onClose }: {
-  data: KaisetsuData; unitId: string; picBase: string; flagBase: string; now: Now; playLine: PlayLine; onClose: () => void;
+export function KaisetsuPanel({ data, unitId, picBase, now, playLine, onClose }: {
+  data: KaisetsuData; unitId: string; picBase: string; now: Now; playLine: PlayLine; onClose: () => void;
 }) {
   const unit = data.units[unitId];
   return (
     <section className="ks" aria-label="解説">
       {unit.lead && <p className="ks-lead">{unit.lead}</p>}
       {unit.qs.map((q) => (
-        <Question key={q.no} q={q} data={data} picBase={picBase} flagKey={`${flagBase}/${unitId}/${q.no}`} now={now} playLine={playLine} />
+        <Question key={q.no} q={q} data={data} picBase={picBase} now={now} playLine={playLine} />
       ))}
       <Script unit={unit} unitId={unitId} now={now} playLine={playLine} />
       {unit.qs.length > 0 && <p className="ks-note">★は、AIが判定した難しさの目安です（10段階）。</p>}
@@ -60,22 +60,16 @@ export function KaisetsuPanel({ data, unitId, picBase, flagBase, now, playLine, 
   );
 }
 
-function Question({ q, data, picBase, flagKey, now, playLine }: {
-  q: Q; data: KaisetsuData; picBase: string; flagKey: string; now: Now; playLine: PlayLine;
+function Question({ q, data, picBase, now, playLine }: {
+  q: Q; data: KaisetsuData; picBase: string; now: Now; playLine: PlayLine;
 }) {
   const [open, setOpen] = useState(false);
-  const [flag, setFlag] = useState(() => storage.get(`flag:${flagKey}`) === "1");
-  const turn = () => { storage.set(`flag:${flagKey}`, flag ? "0" : "1"); setFlag(!flag); };
   return (
     <article className="ks-q">
       <div className="ks-qh">
         <b className="ks-no">{q.no}</b>
         <span className="ks-star" aria-label={`難しさ ${q.star}`}>★{q.star}</span>
         {q.pt && <span className="ks-pt">{q.pt}点</span>}
-        <button type="button" className="ks-flag" aria-pressed={flag} onClick={turn}>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="M6 21V4h12l-3 4 3 4H8v9z" fill="currentColor" /></svg>
-          {flag ? "あとで もう一度" : "旗"}
-        </button>
       </div>
       <p className="ks-ask">{q.ask}</p>
       {/* eslint-disable-next-line @next/next/no-img-element -- 静的な書き出しなので、そのままの画像を使う */}

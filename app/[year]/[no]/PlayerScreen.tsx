@@ -60,7 +60,7 @@ export function PlayerScreen({ round }: { round: Round }) {
                 </div>
                 {open && (
                   <KaisetsuPanel
-                    data={ks} unitId={q.id} picBase={`/kaisetsu/pic/${ksKey}`} flagBase={ksKey}
+                    data={ks} unitId={q.id} picBase={`/kaisetsu/pic/${ksKey}`}
                     now={{ unit: selected, time: player.time, playing: player.status === "playing" }}
                     playLine={playLine} onClose={() => setOpened(null)}
                   />
