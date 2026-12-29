@@ -10,7 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pocketsphinx import Decoder, Config
 
 EXTRA = {  # 辞書にない名前
-    "maina": "M AY N AH", "masato": "M AH S AA T OW", "akiko": "AH K IY K OW", "dok": "D AO K", "mali": "M AA L IY", "chai": "CH AY", "amira": "AH M IH R AH",
+    "maina": "M AY N AH", "masato": "M AH S AA T OW", "akiko": "AH K IY K OW", "dok": "D AO K", "mali": "M AA L IY", "chai": "CH AY", "becky's": "B EH K IY Z", "becky": "B EH K IY", "amira": "AH M IH R AH",
 }
 ROMAJI = [("sh", "SH"), ("ch", "CH"), ("ts", "T S"), ("ky", "K Y"), ("ry", "R Y"), ("ny", "N Y"), ("hy", "HH Y"), ("gy", "G Y"), ("j", "JH"), ("k", "K"), ("s", "S"), ("t", "T"), ("n", "N"),
           ("h", "HH"), ("f", "F"), ("m", "M"), ("y", "Y"), ("r", "R"), ("w", "W"), ("g", "G"), ("z", "Z"), ("d", "D"), ("b", "B"), ("p", "P"),
