@@ -1,6 +1,6 @@
 // 元の音声から、サイトに置く音声（64kbps・モノラル）と一覧を作る。ffmpeg が必要。
 // 使い方: node scripts/build-audio.mjs <出力フォルダ> <元の音声フォルダ>...
-//   元の音声の名前は <年度>_no<回>.mp3。第6回は載せない。
+//   元の音声の名前は <年度>_no<回>.mp3。第6回は2022年度までを載せる（2023年度からは載せない）。
 //   出力: <年度>/<回>/full.mp3 と <年度>/<回>/q/<番号>.mp3、app/rounds.json
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
@@ -22,8 +22,8 @@ const ENCODE = ["-map_metadata", "-1", "-vn", "-ar", "44100", "-b:a", "64k"];
 const found = new Map();
 for (const dir of sources) {
   for (const name of readdirSync(dir)) {
-    const m = /^(\d{4})_no([1-5])\.mp3$/.exec(name);
-    if (m) found.set(`${m[1]}_no${m[2]}`, { year: +m[1], no: +m[2], source: join(dir, name) });
+    const m = /^(\d{4})_no([1-6])\.mp3$/.exec(name);
+    if (m && !(+m[2] === 6 && +m[1] > 2022)) found.set(`${m[1]}_no${m[2]}`, { year: +m[1], no: +m[2], source: join(dir, name) });
   }
 }
 
