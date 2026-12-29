@@ -1,5 +1,6 @@
 // out/（next build の書き出し）と音声から、Netlify に送るフォルダを作る。
 // 使い方: node scripts/pack-netlify.mjs <音声フォルダ> <出力フォルダ> [送りずみの一覧.json]
+//   音声フォルダには、新しく送る音声だけあればよい（送りずみの一覧にある物は、今のサイトから取る）。
 //   1つ 45MB までに分け、出力フォルダの 1/ 2/ … を順に送る。
 //   一覧（audio-manifest.json）は最後に送った物を取っておき、次は [送りずみの一覧] に渡す。
 import { createHash } from "node:crypto";
@@ -18,6 +19,7 @@ const fresh = [];
 for (const { year, no, questions } of rounds) {
   for (const name of ["full", ...questions.map((q) => `q/${q.id}`)]) {
     const rel = `${year}/${no}/${name}.mp3`;
+    if (!existsSync(join(audio, rel)) && sent[`audio/${rel}`]) { manifest[`audio/${rel}`] = sent[`audio/${rel}`]; continue; } // 送りずみの音声は、手元に無くてよい
     const hash = createHash("sha256").update(readFileSync(join(audio, rel))).digest("hex");
     manifest[`audio/${rel}`] = hash;
     if (sent[`audio/${rel}`] !== hash) fresh.push({ rel, size: statSync(join(audio, rel)).size });

@@ -10,7 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pocketsphinx import Decoder, Config
 
 EXTRA = {  # 辞書にない名前
-    "maina": "M AY N AH", "masato": "M AH S AA T OW", "akiko": "AH K IY K OW",
+    "maina": "M AY N AH", "masato": "M AH S AA T OW", "akiko": "AH K IY K OW", "dok": "D AO K", "mali": "M AA L IY", "chai": "CH AY", "amira": "AH M IH R AH",
 }
 ROMAJI = [("sh", "SH"), ("ch", "CH"), ("ts", "T S"), ("ky", "K Y"), ("ry", "R Y"), ("ny", "N Y"), ("hy", "HH Y"), ("gy", "G Y"), ("j", "JH"), ("k", "K"), ("s", "S"), ("t", "T"), ("n", "N"),
           ("h", "HH"), ("f", "F"), ("m", "M"), ("y", "Y"), ("r", "R"), ("w", "W"), ("g", "G"), ("z", "Z"), ("d", "D"), ("b", "B"), ("p", "P"),
@@ -22,12 +22,28 @@ def romaji(w):  # 日本の名前・地名は、つづりから読みを作る
             if w.startswith(a): out.append(b); w = w[len(a):]; break
         else: return None
     return " ".join(out)
-NUM = {"5": "five", "6": "six"}
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "0 0 twenty thirty forty fifty sixty seventy eighty ninety".split()
+ORD = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth", "twelve": "twelfth"}
+def num(n):  # 数字の読み。4けたは年として読む
+    if n < 20: return ONES[n]
+    if n < 100: return TENS[n // 10] + (" " + ONES[n % 10] if n % 10 else "")
+    if 1100 <= n < 2000 or 2010 <= n < 2100: return num(n // 100) + " " + (num(n % 100) if n % 100 > 9 else "o " + ONES[n % 100])
+    a, b = divmod(n, 1000 if n >= 1000 else 100)
+    return num(a) + (" thousand" if n >= 1000 else " hundred") + (" " + num(b) if b else "")
+def ordinal(n):
+    *a, w = num(n).split()
+    return " ".join(a + [ORD.get(w) or (w[:-1] + "ieth" if w[-1] == "y" else w + "th")])
 FILL = ["question", "question one", "question two", "question three", "number one", "number two", "number three", "number four", "a", "b", "c"]
 
 def words(en):
-    t = en.lower().replace("’", "'").replace(" '", "'").replace("u.s.", "u s").replace("-", " ").replace("mr.", "mister")
-    return [NUM.get(w, w) for w in re.findall(r"[a-z']+|\d+", t)]
+    t = en.lower().replace("’", "'").replace(" '", "'").replace("p.m.", "p m").replace("a.m.", "a m").replace("p.e.", "p e").replace("u.s.", "u s").replace("u.k.", "u k").replace("-", " ")
+    t = re.sub(r"\bmr\.", "mister", t).replace("mrs.", "missus").replace("abc", "a b c")
+    t = re.sub(r"(\d),(\d{3})", r"\1\2", t)
+    t = re.sub(r"(\d+):(\d\d)", lambda m: num(int(m[1])) + ("" if m[2] == "00" else " " + num(int(m[2]))), t)
+    t = re.sub(r"(\d+)(?:st|nd|rd|th)\b", lambda m: ordinal(int(m[1])), t)
+    t = re.sub(r"\d+", lambda m: num(int(m[0])), t)
+    return [w for w in (x.strip("'") for x in re.findall(r"[a-z']+", t)) if w]
 
 def read(path, rate=16000):
     return subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"], capture_output=True, check=True).stdout
@@ -88,7 +104,13 @@ def align(job):
         for n, (a, b) in enumerate(list(spans)):
             h = [s[0] for s in hear(free, pcm[int(a * 16000) * 2:int(b * 16000) * 2])]
             if h == sents[k]: continue
-            if n: spans.remove([a, b])  # 2回目の読みは、今読んでいる文の色づけにしか使わないので、合わなければ外す
+            if n: spans.remove([a, b]); continue  # 2回目の読みは、今読んでいる文の色づけにしか使わないので、合わなければ外す
+            # 頭に「Question No.1」などが入ってしまったときは、中の無音で切り直して、台本に合う切り方をさがす
+            inner = [(x, y) for x, y in sil if a + .2 < x and y < b - .2]
+            for y, z in [(y, b) for _, y in inner] + [(a, x) for x, _ in inner]:
+                y, z = (round(y - .08, 2), z) if z == b else (y, round(z + .12, 2))
+                if [s[0] for s in hear(free, pcm[int(y * 16000) * 2:int(z * 16000) * 2])] == sents[k]:
+                    spans[0] = [y, z]; break
             else: ng.append(f"{a}-{b}秒 台本「{' '.join(sents[k])}」→「{' '.join(h)}」")
     return unit, reads, out, ng
 
