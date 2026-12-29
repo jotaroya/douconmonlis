@@ -95,3 +95,6 @@ a.qb { display: flex; flex-direction: column; align-items: center; justify-conte
   .lsp { gap: 6px; }
   .lsp .lrg { flex: 1 1 0; order: 0; }
 }
+
+/* 解説（kaisetsu.css）の色も、このサイトの青にする */
+:root { --k: #1f5fc4; --k-hi: #3f83e0; --k-ink: #1d56ad; --k-soft: #e1ecfb; --k-bg: #f1f6fe; --k-line: #b9d1f3; }
