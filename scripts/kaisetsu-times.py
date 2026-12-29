@@ -72,9 +72,9 @@ def hear(dec, pcm):
 def align(job):
     unit, path, sents, skip = job
     pcm = read(path)
-    if skip == "auto":  # 「No.1」「登校中の対話」の次、3つ目の声から
-        isl = [e for s, e in silences(path) if s < .05 or e - s > .8]
-        skip = max(0, isl[2] - .2)
+    if skip == "auto":  # 「No.1」「登校中の対話」のあとの、長めの間の次から
+        gaps = [(e - s, e) for s, e in silences(path) if s > 1.5 and e < 7.5]
+        skip = max(0, max(gaps)[1] - .2)
     pcm = bytes(int(skip * 16000) * 2) + pcm[int(skip * 16000) * 2:]
     # 1. 台本の順に並べて、時刻を出す（1回読みか2回読みかも、ここで決まる）
     once = " [<fill>] ".join(" ".join(s) for s in sents)
