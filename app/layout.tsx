@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 import "./kui.css";
 import "./globals.css";
+import "./kaisetsu.css";
 
 const noto = Noto_Sans_JP({ subsets: ["latin"], weight: ["500", "700", "800"], display: "swap", variable: "--jp" });
 

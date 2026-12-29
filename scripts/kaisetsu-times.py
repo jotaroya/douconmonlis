@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""解説の1文ごとに、問題ごとの音声の中の「何秒から何秒か」を調べて、サイトが読む public/kaisetsu/*.json を作る。
+使い方: python3 scripts/kaisetsu-times.py <kaisetsu/回.json> <問題ごとの音声のフォルダ> <出力.json>
+必要: pip install pocketsphinx、ffmpeg
+音声認識に「台本にある文だけ」を聞かせて、文の時刻を出す。台本の全文が順番どおり見つからなければ止まる。
+「？」が出た文は、時刻がずれている。前に日本語（［登校中の対話］など）が入っている問題は、
+英文が始まる少し前の秒を "from" に書くと直る。短い Oh! などは、合っていても「？」になることがある。"""
+import json, re, subprocess, sys
+from concurrent.futures import ProcessPoolExecutor
+from pocketsphinx import Decoder, Config
+
+EXTRA = {  # 辞書にない名前
+    "maina": "M AY N AH", "masato": "M AH S AA T OW", "akiko": "AH K IY K OW",
+}
+NUM = {"5": "five", "6": "six"}
+FILL = ["question", "question one", "question two", "question three", "number one", "number two", "number three", "number four", "a", "b", "c"]
+
+def words(en):
+    t = en.lower().replace("’", "'").replace(" '", "'").replace("u.s.", "u s").replace("-", " ").replace("mr.", "mister")
+    return [NUM.get(w, w) for w in re.findall(r"[a-z']+|\d+", t)]
+
+def read(path, rate=16000):
+    return subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"], capture_output=True, check=True).stdout
+
+def silences(path):
+    err = subprocess.run(["ffmpeg", "-i", path, "-af", "silencedetect=n=-38dB:d=0.12", "-f", "null", "-"], capture_output=True, text=True).stderr
+    a = [float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", err)]
+    b = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", err)]
+    return list(zip(a, b + [1e9] * (len(a) - len(b))))
+
+def decoder(sents, grammar):
+    dec = Decoder(Config(lm=None, maxhmmpf=3000, loglevel="FATAL"))
+    for w in {w for s in sents for w in s}:
+        if dec.lookup_word(w) is not None: continue
+        if w in EXTRA: dec.add_word(w, EXTRA[w], True)
+        else: raise SystemExit(f"辞書にない言葉: {w}（EXTRA に足す）")
+    dec.add_jsgf_string("g", "#JSGF V1.0; grammar g; <fill> = " + " | ".join(FILL) + "; " + grammar)
+    dec.activate_search("g")
+    return dec
+
+def hear(dec, pcm):
+    dec.start_utt(); dec.process_raw(pcm, full_utt=True); dec.end_utt()
+    return [(re.sub(r"\(\d+\)$", "", s.word), s.start_frame / 100, (s.end_frame + 1) / 100) for s in (dec.seg() or []) if s.word[0] not in "<[("]
+
+def align(job):
+    unit, path, sents, skip = job
+    pcm = read(path)
+    pcm = bytes(int(skip * 16000) * 2) + pcm[int(skip * 16000) * 2:]
+    # 1. 台本の順に並べて、時刻を出す（1回読みか2回読みかも、ここで決まる）
+    once = " [<fill>] ".join(" ".join(s) for s in sents)
+    segs = hear(decoder(sents, f"<all> = [<fill>] {once}; public <s> = <all> [<all>];"), pcm)
+    out, pos, reads = [[] for _ in sents], 0, 0
+    names = [s[0] for s in segs]
+    while True:
+        p, got = pos, []
+        for s in sents:
+            i = next((i for i in range(p, min(p + 4, len(names) - len(s) + 1)) if names[i:i + len(s)] == s), None)
+            if i is None: break
+            got.append((i, len(s))); p = i + len(s)
+        if len(got) < len(sents): break
+        for k, (i, n) in enumerate(got): out[k].append([segs[i][1], segs[i + n - 1][2]])
+        reads += 1; pos = p
+    sil = silences(path)
+    # 文の頭と終わりを、近くの無音に合わせる
+    for spans in out:
+        for sp in spans:
+            st = [e for s, e in sil if abs(e - sp[0]) < .35]; en = [s for s, e in sil if abs(s - sp[1]) < .35]
+            sp[0] = round(max(0, (min(st, key=lambda x: abs(x - sp[0])) if st else sp[0]) - .08), 2)
+            sp[1] = round((min(en, key=lambda x: abs(x - sp[1])) if en else sp[1]) + .12, 2)
+    # 2. 切り出した所だけを聞かせて、台本のどの文に聞こえるかを確かめる（1とは別に当てる）
+    free = decoder(sents, "public <s> = " + " | ".join(dict.fromkeys(" ".join(s) for s in sents)) + ";")
+    ng = []
+    for k, spans in enumerate(out):
+        for a, b in spans:
+            h = [s[0] for s in hear(free, pcm[int(a * 16000) * 2:int(b * 16000) * 2])]
+            if h != sents[k]: ng.append(f"{a}-{b}秒 台本「{' '.join(sents[k])}」→「{' '.join(h)}」")
+    return unit, reads, out, ng
+
+if __name__ == "__main__":
+    src, folder, dest = sys.argv[1:4]
+    data = json.load(open(src, encoding="utf-8"))
+    jobs = []
+    for u, v in data["units"].items():
+        for line in v["lines"]:
+            line[1] = [c.split("|") for c in line[1].split(" / ")]
+        spoken = [w for w in (words(" ".join(c[1] for c in l[1])) for l in v["lines"]) if w]
+        jobs.append((u, f"{folder}/{u}.mp3", spoken, v.pop("from", 0)))
+    bad = 0
+    with ProcessPoolExecutor() as ex:
+        for u, reads, spans, ng in ex.map(align, sorted(jobs, key=lambda j: -len(j[2]))):
+            print(u, f"{reads}回読み・{len(spans)}文", "" if reads else "★台本と合わない", *["\n   ？ " + x for x in ng], flush=True)
+            bad += not reads
+            it = iter(spans)
+            v = data["units"][u]
+            v["lines"] = [{"sp": l[0], "ch": l[1], "ja": l[2], "t": next(it) if words(" ".join(c[1] for c in l[1])) else []} for l in v["lines"]]
+    if bad: raise SystemExit(f"{bad}本が台本と合わない")
+    json.dump(data, open(dest, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

@@ -1,0 +1,88 @@
+/* 「解説」の見た目。道コン問リスとリスニング10番勝負で同じファイルを使う。色枠と黒塗りは、Gトレ英文（UI基盤 blocks.css）と同じ色・形 */
+/* サイトの色。道コン問リスだけ globals.css で青に上書きする */
+:where(:root) { --k: #c93c82; --k-hi: #e05a9c; --k-ink: #b8336f; --k-soft: #fbe3ee; --k-bg: #fdf5f9; --k-line: #efc3d8; }
+.krow { display: flex; gap: 8px; min-width: 0; }
+.krow .qb.row { flex: 1; }
+.kbtn { appearance: none; flex: none; min-width: 62px; border-radius: 16px; border: 1.5px solid var(--k); background: #fff; color: var(--k-ink); font-size: 14px; font-weight: 800; }
+.kbtn[aria-expanded="true"] { background: var(--k); color: #fff; }
+.qgrid.n2 { grid-auto-flow: dense; }
+.ks { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 14px; border: 1.5px solid var(--k-line); border-radius: 20px; background: var(--k-bg); }
+.ks p, .ks ul, .ks h3 { margin: 0; }
+.ks-lead { font-weight: 700; }
+.ks-q { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.ks-qh { display: flex; align-items: center; gap: 10px; }
+.ks-no { font-size: 17px; font-weight: 800; }
+.ks-star { padding: 1px 10px; border-radius: 99px; background: #fff3d6; color: #7a5200; font-size: 14px; font-weight: 800; }
+.ks-pt { font-size: 14px; font-weight: 700; color: var(--sub); }
+.ks-flag { appearance: none; margin-left: auto; min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; color: var(--sub); font-size: 13px; font-weight: 800; }
+.ks-flag[aria-pressed="true"] { border-color: #e0422f; background: #e0422f; color: #fff; }
+.ks-ask { font-weight: 700; }
+.ks-pic { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+.ks-opts { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ks-opts li { display: flex; gap: 10px; font-weight: 700; }
+.ks-opts b { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 14px; }
+.ks-open { appearance: none; min-height: 50px; border: 0; border-radius: 99px; background: linear-gradient(180deg, var(--k-hi), var(--k)); color: #fff; font-size: 16px; font-weight: 800; }
+.ks-open.sub { background: #fff; color: var(--k-ink); border: 1.5px solid var(--k); }
+.ks-a { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ks-ans { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 10px 14px; border: 1.5px solid #f0b3ad; border-radius: 16px; background: #fdf1f0; }
+.ks-ans i { font-style: normal; font-weight: 800; background: var(--ink); color: #fff; border-radius: 8px; padding: 1px 10px; }
+.ks-ans b { font-size: 21px; color: #c62f1e; overflow-wrap: anywhere; }
+.ks-ans span { font-weight: 700; }
+.ks h3 { font-size: 15px; font-weight: 800; color: var(--k-ink); }
+.ks-why, .ks-warn, .ks-tip, .ks-jdg small { white-space: pre-line; }
+.ks-why b { color: #c62f1e; }
+.ks-extra { padding-left: 1.3em; font-weight: 700; }
+.ks-jdg { display: flex; flex-direction: column; gap: 6px; }
+.ks-jdg > div { display: grid; grid-template-columns: 30px minmax(0, 1fr) 28px; gap: 10px; align-items: center; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 14px; background: #f5f7fb; }
+.ks-jdg > div.ok { border-color: #e0422f; background: #fdf1f0; }
+.ks-jdg > div > b { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--ink); color: #fff; }
+.ks-jdg p { font-weight: 700; line-height: 1.5; }
+.ks-jdg small { display: block; font-size: 14px; font-weight: 500; color: #434d60; }
+.ks-jdg i { font-style: normal; font-size: 22px; font-weight: 800; text-align: center; color: var(--sub); }
+.ks-jdg .ok i { color: #e0422f; }
+.ks-warn, .ks-tip { padding: 10px 14px; border-radius: 14px; border: 1.5px solid #f0a89f; background: #fff3f1; }
+.ks-tip { border-color: #ecd08a; background: #fffaeb; }
+.ks-warn > b:first-child, .ks-tip > b:first-child { display: block; font-size: 14px; color: #c62f1e; }
+.ks-tip > b:first-child { color: #8a6000; }
+.ks-note { font-size: 13px; color: var(--sub); }
+.ks-close { appearance: none; min-height: 46px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; font-size: 15px; font-weight: 800; }
+
+/* 英文の表示の切り替え */
+.ks-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ks-modes button { appearance: none; min-height: 58px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-size: 13px; font-weight: 800; }
+.ks-modes button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); background: #eef1f7; }
+.ks-leg { display: flex; flex-wrap: wrap; gap: 6px; }
+.ks-leg span { padding: 1px 10px; border: 1.5px solid; border-radius: 99px; font-size: 12.5px; font-weight: 800; }
+.ks-hint { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--sub); }
+.ks-hint span { flex: 1; }
+.ks-hint button { appearance: none; flex: none; min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 800; }
+
+/* 1文 */
+.ks-s { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 8px; border-radius: 16px; }
+.ks-s.now { background: #fff7cc; box-shadow: 0 0 0 2px #ffd400; }
+.ks-s.chime { display: block; padding-left: 62px; color: var(--sub); font-weight: 700; }
+.ks-play { appearance: none; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--k-soft); color: var(--k); }
+.ks-s.now .ks-play { background: var(--k); color: #fff; }
+.ks-sb { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.chime .ks-sb { flex-direction: row; }
+.ks-sp { font-size: 13px; font-weight: 800; color: var(--sub); }
+.ks-ch { display: flex; flex-wrap: wrap; gap: 6px 5px; min-width: 0; max-width: 100%; }
+.ks-ch > span { display: flex; flex-direction: column; min-width: 0; max-width: 100%; padding: 3px 9px 4px; border: 2px solid; border-radius: 12px; line-height: 1.4; }
+.ks-ch > span b { font-size: 17px; overflow-wrap: anywhere; }
+.ks-ch > span small { font-size: 13px; font-weight: 700; }
+.r-s { background: #fde8e6; border-color: #e0422f !important; color: #8f1f12; }
+.r-v { background: #e3eefc; border-color: #2f6fd6 !important; color: #14418f; }
+.r-o { background: #e1f4e6; border-color: #2e9a58 !important; color: #17592f; }
+.r-a { background: #fff3d6; border-color: #d99a1c !important; color: #7a5200; }
+.r-c { background: #eceef3; border-color: #8b93a7 !important; color: #3d4455; }
+.ks-m { appearance: none; max-width: 100%; min-height: 44px; padding: 5px 11px; text-align: left; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 17px; font-weight: 700; line-height: 1.75; }
+.ks-m:not(.shown) span { background: var(--ink); color: transparent; border-radius: 4px; user-select: none; }
+.ks-ch:has(.al) { width: 100%; }
+.ks-m.al { width: 100%; }
+.ks-m .bar { display: block; height: 28px; border-radius: 6px; background: var(--ink); }
+.ks-ja { font-size: 14.5px; font-weight: 500; line-height: 1.6; color: #434d60; }
+@media (max-width: 560px) {
+  .ks { padding: 10px; border-radius: 18px; }
+  .ks-q { padding: 12px 10px; }
+  .ks-s { padding: 6px 4px; gap: 8px; }
+}
