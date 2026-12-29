@@ -46,7 +46,7 @@
 .ks-close { appearance: none; min-height: 46px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; font-size: 15px; font-weight: 800; }
 
 /* 英文の表示の切り替え */
-.ks-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ks-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .ks-modes button { appearance: none; min-height: 58px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-size: 13px; font-weight: 800; }
 .ks-modes button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); background: #eef1f7; }
 .ks-leg { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -75,9 +75,11 @@
 .r-c { background: #eceef3; border-color: #8b93a7 !important; color: #3d4455; }
 .ks-m { appearance: none; max-width: 100%; min-height: 44px; padding: 5px 11px; text-align: left; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 17px; font-weight: 700; line-height: 1.75; }
 .ks-m:not(.shown) span { background: var(--ink); color: transparent; border-radius: 4px; user-select: none; }
-.ks-ch:has(.al) { width: 100%; }
-.ks-m.al { width: 100%; }
-.ks-m .bar { display: block; height: 28px; border-radius: 6px; background: var(--ink); }
+/* 黒 単語：枠なしで、1単語ずつ黒いふだにする。おす所は上下にも広げ、a や I も指でおせる幅にする */
+.ks-ch:has(.wd) { gap: 0 5px; }
+.ks-m.wd { min-height: 44px; min-width: 32px; padding: 5px 0; border: 0; border-radius: 0; background: none; line-height: 34px; }
+.ks-m.wd span { display: block; padding: 0 7px; border-radius: 8px; text-align: center; overflow-wrap: anywhere; }
+.ks-m.wd.shown span { background: #eef1f7; }
 .ks-ja { font-size: 14.5px; font-weight: 500; line-height: 1.6; color: #434d60; }
 @media (max-width: 560px) {
   .ks { padding: 10px; border-radius: 18px; }

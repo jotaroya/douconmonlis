@@ -12,6 +12,16 @@ from pocketsphinx import Decoder, Config
 EXTRA = {  # 辞書にない名前
     "maina": "M AY N AH", "masato": "M AH S AA T OW", "akiko": "AH K IY K OW",
 }
+ROMAJI = [("sh", "SH"), ("ch", "CH"), ("ts", "T S"), ("ky", "K Y"), ("ry", "R Y"), ("ny", "N Y"), ("hy", "HH Y"), ("gy", "G Y"), ("j", "JH"), ("k", "K"), ("s", "S"), ("t", "T"), ("n", "N"),
+          ("h", "HH"), ("f", "F"), ("m", "M"), ("y", "Y"), ("r", "R"), ("w", "W"), ("g", "G"), ("z", "Z"), ("d", "D"), ("b", "B"), ("p", "P"),
+          ("a", "AA"), ("i", "IY"), ("u", "UW"), ("e", "EH"), ("o", "OW")]
+def romaji(w):  # 日本の名前・地名は、つづりから読みを作る
+    out, w = [], w.removesuffix("'s") + ("z" if w.endswith("'s") else "")
+    while w:
+        for a, b in ROMAJI:
+            if w.startswith(a): out.append(b); w = w[len(a):]; break
+        else: return None
+    return " ".join(out)
 NUM = {"5": "five", "6": "six"}
 FILL = ["question", "question one", "question two", "question three", "number one", "number two", "number three", "number four", "a", "b", "c"]
 
@@ -33,6 +43,7 @@ def decoder(sents, grammar):
     for w in {w for s in sents for w in s}:
         if dec.lookup_word(w) is not None: continue
         if w in EXTRA: dec.add_word(w, EXTRA[w], True)
+        elif romaji(w): dec.add_word(w, romaji(w), True)
         else: raise SystemExit(f"辞書にない言葉: {w}（EXTRA に足す）")
     dec.add_jsgf_string("g", "#JSGF V1.0; grammar g; <fill> = " + " | ".join(FILL) + "; " + grammar)
     dec.activate_search("g")
@@ -45,6 +56,9 @@ def hear(dec, pcm):
 def align(job):
     unit, path, sents, skip = job
     pcm = read(path)
+    if skip == "auto":  # 「No.1」「登校中の対話」の次、3つ目の声から
+        isl = [e for s, e in silences(path) if s < .05 or e - s > .8]
+        skip = max(0, isl[2] - .2)
     pcm = bytes(int(skip * 16000) * 2) + pcm[int(skip * 16000) * 2:]
     # 1. 台本の順に並べて、時刻を出す（1回読みか2回読みかも、ここで決まる）
     once = " [<fill>] ".join(" ".join(s) for s in sents)
@@ -71,9 +85,11 @@ def align(job):
     free = decoder(sents, "public <s> = " + " | ".join(dict.fromkeys(" ".join(s) for s in sents)) + ";")
     ng = []
     for k, spans in enumerate(out):
-        for a, b in spans:
+        for n, (a, b) in enumerate(list(spans)):
             h = [s[0] for s in hear(free, pcm[int(a * 16000) * 2:int(b * 16000) * 2])]
-            if h != sents[k]: ng.append(f"{a}-{b}秒 台本「{' '.join(sents[k])}」→「{' '.join(h)}」")
+            if h == sents[k]: continue
+            if n: spans.remove([a, b])  # 2回目の読みは、今読んでいる文の色づけにしか使わないので、合わなければ外す
+            else: ng.append(f"{a}-{b}秒 台本「{' '.join(sents[k])}」→「{' '.join(h)}」")
     return unit, reads, out, ng
 
 if __name__ == "__main__":

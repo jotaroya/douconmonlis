@@ -2,8 +2,8 @@
 import React, { useEffect, useState } from "react";
 
 // 「解説」の画面。道コン問リスとリスニング10番勝負で同じファイルを使う（中身は public/kaisetsu/<回>.json）。
-// 決まり：答え・英文は、おすまで見せない。表示の切り替え（カラー／黒 短め／黒 長め／全黒塗り）は
-// Gトレ英文と同じ仕組みで、選んだ表示を次の問題・次の回でも使う（localStorage の kui-kmode も共通）。
+// 決まり：答え・英文は、おすまで見せない。表示の切り替え（カラー／黒 単語／黒 短め）で
+// 選んだ表示は、次の問題・次の回でも使う（localStorage の kui-kmode）。
 
 type Chunk = [role: string, en: string, ja: string];
 type Line = { sp: string; ch: Chunk[]; ja: string; t: [number, number][] };
@@ -30,7 +30,7 @@ export function useKaisetsu(key: string | null, base = "") {
   return state && state.key === key ? state.data : null;
 }
 
-const MODES = [["col", "カラー"], ["st", "黒 短め"], ["lg", "黒 長め"], ["al", "全黒塗り"]] as const;
+const MODES = [["col", "カラー"], ["wd", "黒 単語"], ["st", "黒 短め"]] as const;
 type Mode = (typeof MODES)[number][0];
 const MODE_KEY = "kui-kmode";
 const ROLES = [["s", "主語"], ["v", "動詞"], ["o", "もの・こと"], ["a", "いつ・どこ"], ["c", "つなぎ"]];
@@ -107,7 +107,8 @@ function Question({ q, data, picBase, now, playLine }: {
 function Script({ unit, unitId, now, playLine }: { unit: Unit; unitId: string; now: Now; playLine: PlayLine }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>(() => {
-    const saved = storage.get(MODE_KEY);
+    let saved = storage.get(MODE_KEY);
+    if (saved === "lg" || saved === "al") saved = "st"; // 前にあった「黒 長め」「全黒塗り」を選んだままの人
     return MODES.some(([m]) => m === saved) ? (saved as Mode) : "col";
   });
   const [all, setAll] = useState(0); // 「ぜんぶ見る・かくす」を押した回数。奇数なら全部見えている
@@ -146,7 +147,7 @@ function Script({ unit, unitId, now, playLine }: { unit: Unit; unitId: string; n
 function Sentence({ line, unitId, mode, shown = false, hideName = false, now, playLine }: {
   line: Line; unitId: string; mode: Mode; shown?: boolean; hideName?: boolean; now: Now; playLine: PlayLine;
 }) {
-  const parts = mode === "st" ? line.ch.map((c) => c[1]) : mode === "lg" ? clauses(line.ch) : [join(line.ch)];
+  const parts = mode === "wd" ? singles(line.ch) : line.ch.map((c) => c[1]);
   const [seen, setSeen] = useState<boolean[]>(() => parts.map(() => shown));
   const on = now.playing && now.unit === unitId && line.t.some(([a, b]) => now.time >= a && now.time < b);
   const done = mode === "col" || seen.every(Boolean);
@@ -167,7 +168,7 @@ function Sentence({ line, unitId, mode, shown = false, hideName = false, now, pl
             {parts.map((p, i) => (
               <button type="button" key={i} className={`ks-m ${mode}${seen[i] ? " shown" : ""}`} aria-label={seen[i] ? p : "かくれている英語を 見る"}
                 onClick={() => setSeen(seen.map((x, k) => (k === i ? !x : x)))}>
-                {mode === "al" && !seen[i] ? <i className="bar" /> : p.split(" ").map((w, k) => <React.Fragment key={k}>{k > 0 && " "}<span>{w}</span></React.Fragment>)}
+                {p.split(" ").map((w, k) => <React.Fragment key={k}>{k > 0 && " "}<span>{w}</span></React.Fragment>)}
               </button>
             ))}
           </div>
@@ -178,22 +179,9 @@ function Sentence({ line, unitId, mode, shown = false, hideName = false, now, pl
   );
 }
 
-const join = (ch: Chunk[]) => ch.map((c) => c[1]).join(" ").replace(/ (?=['’])/g, "");
-
-/** 「黒 長め」の区切り。新しい主語の前と、つなぎの言葉の前で切る（Gトレ英文の rdChunks を短くした物） */
-function clauses(ch: Chunk[]) {
-  const out: Chunk[][] = [];
-  let cur: Chunk[] = [];
-  const main = () => cur.some((c) => c[0] !== "c");
-  for (const c of ch) {
-    const conj = c[0] === "c" && /^(because|so|but|and|when|if)\b/i.test(c[1]);
-    const newSubject = c[0] === "s" && cur.some((x) => x[0] === "s");
-    if ((conj || newSubject) && main()) { out.push(cur); cur = []; }
-    cur.push(c);
-  }
-  out.push(cur);
-  return out.map(join);
-}
+/** 「黒 単語」の区切り。I と 'm は I'm に戻し、記号だけの所は前の単語に付ける */
+const singles = (ch: Chunk[]) =>
+  ch.map((c) => c[1]).join(" ").replace(/ (?=['’])/g, "").replace(/ (?=[^\p{L}\p{N}\s]+(?: |$))/gu, "\u00a0").split(" ");
 
 /** **太字** と改行だけ使える */
 function Rich({ t }: { t: string }) {
@@ -209,9 +197,8 @@ function ModeIcon({ mode }: { mode: Mode }) {
   );
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden>
+      {mode === "wd" && <path d="M2 9h5v6H2zm7 0h6v6H9zm8 0h5v6h-5z" />}
       {mode === "st" && <path d="M3 6h7v4H3zm11 0h7v4h-7zM3 14h7v4H3zm11 0h7v4h-7z" />}
-      {mode === "lg" && <path d="M3 6h18v4H3zm0 8h18v4H3z" />}
-      {mode === "al" && <rect x="3" y="7" width="18" height="10" rx="2.5" />}
     </svg>
   );
 }
