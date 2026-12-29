@@ -54,8 +54,8 @@ def silences(path):
     b = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", err)]
     return list(zip(a, b + [1e9] * (len(a) - len(b))))
 
-def decoder(sents, grammar):
-    dec = Decoder(Config(lm=None, maxhmmpf=3000, loglevel="FATAL"))
+def decoder(sents, grammar, wide=False):
+    dec = Decoder(Config(lm=None, maxhmmpf=-1 if wide else 3000, loglevel="FATAL", **({"beam": 1e-80, "wbeam": 1e-60, "pbeam": 1e-80} if wide else {})))
     for w in {w for s in sents for w in s}:
         if dec.lookup_word(w) is not None: continue
         if w in EXTRA: dec.add_word(w, EXTRA[w], True)
@@ -78,7 +78,8 @@ def align(job):
     pcm = bytes(int(skip * 16000) * 2) + pcm[int(skip * 16000) * 2:]
     # 1. 台本の順に並べて、時刻を出す（1回読みか2回読みかも、ここで決まる）
     once = " [<fill>] ".join(" ".join(s) for s in sents)
-    segs = hear(decoder(sents, f"<all> = [<fill>] {once}; public <s> = <all> [<all>];"), pcm)
+    order = f"<all> = [<fill>] {once}; public <s> = <all> [<all>];"
+    segs = hear(decoder(sents, order), pcm) or hear(decoder(sents, order, True), pcm)  # 途中で見失ったら、さがす幅を広げてもう一度
     out, pos, reads = [[] for _ in sents], 0, 0
     names = [s[0] for s in segs]
     while True:
