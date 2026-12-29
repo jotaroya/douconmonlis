@@ -55,7 +55,7 @@ def silences(path):
     return list(zip(a, b + [1e9] * (len(a) - len(b))))
 
 def decoder(sents, grammar, wide=False):
-    dec = Decoder(Config(lm=None, maxhmmpf=-1 if wide else 3000, loglevel="FATAL", **({"beam": 1e-80, "wbeam": 1e-60, "pbeam": 1e-80} if wide else {})))
+    dec = Decoder(Config(lm=None, maxhmmpf=12000 if wide else 3000, loglevel="FATAL", **({"beam": 1e-80, "wbeam": 1e-60, "pbeam": 1e-80} if wide else {})))
     for w in {w for s in sents for w in s}:
         if dec.lookup_word(w) is not None: continue
         if w in EXTRA: dec.add_word(w, EXTRA[w], True)
